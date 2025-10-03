@@ -2,6 +2,13 @@ import { useState, useEffect, useRef } from "react";
 import Filter from "leo-profanity";
 import "./App.css";
 
+function normalizeUsername(username) {
+  return username
+    .toLowerCase()
+    .replace(/[0-9]/g, "")
+    .replace(/[^a-zа-яё]/gi, " ");
+}
+
 export default function App() {
   const [username, setUsername] = useState("");
   const inputRef = useRef(null);
@@ -9,6 +16,7 @@ export default function App() {
   const clearField = () => {
     if (inputRef.current) {
       inputRef.current.value = "";
+      setUsername("");
     }
   };
 
@@ -18,7 +26,13 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (Filter.check(username)) {
+    if (!username) return;
+
+    const normalized = normalizeUsername(username);
+    const badWords = Filter.list();
+    const foundBadWords = badWords.filter((word) => normalized.includes(word));
+
+    if (foundBadWords.length > 0) {
       console.warn("⚠️ Bad word detected:", username);
     }
   }, [username]);
